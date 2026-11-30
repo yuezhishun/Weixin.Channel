@@ -50,6 +50,10 @@ cat > "$consumer/NuGet.Config" <<EOF
     <add key="local-weixin" value="$package_source" />
     <add key="nuget.org" value="https://api.nuget.org/v3/index.json" />
   </packageSources>
+  <packageSourceMapping>
+    <packageSource key="local-weixin"><package pattern="Weixin.Channel" /></packageSource>
+    <packageSource key="nuget.org"><package pattern="*" /></packageSource>
+  </packageSourceMapping>
 </configuration>
 EOF
 cd "$consumer"

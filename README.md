@@ -30,6 +30,16 @@ WEIXIN_DOTNET=/path/to/dotnet bash scripts/build.sh
 
 脚本按锁定还原、Release 构建、测试、自包含发布、发布程序验收、NuGet 打包和独立消费者验证的顺序执行。NuGet 包位于 `artifacts/packages/<RID>/Weixin.Channel.1.0.0.nupkg`，平台归档为 `artifacts/Weixin.Channel-<RID>-<时间戳>.zip` 或 `.tar.gz`。日志、TRX 和归档 SHA-256 位于 `artifacts/verification/`。独立消费者通过 `PackageReference` 和隔离包缓存验证 SQLite 状态创建与重开。
 
+### 发布到 NuGet.org
+
+GitHub Actions 的 **NuGet** 工作流在每次推送 `main` 后运行 Linux 构建与验证，并把 `.nupkg` 留在该次运行的 Artifacts 中。
+
+1. 在 NuGet.org 为 GitHub 仓库 `yuezhishun/Weixin.Channel` 添加 Trusted Publishing 策略。工作流文件填 `nuget.yml`，环境填 `nuget`，包名模式填 `Weixin.Channel`，发布范围包含新包及已有包的新版本。 [NuGet Trusted Publishing](https://learn.microsoft.com/nuget/nuget-org/trusted-publishing#github-actions-setup)
+2. 在 GitHub 仓库的 `nuget` 环境设置变量 `NUGET_USER`，填写 NuGet.org 个人资料页上的用户名。
+3. 在 GitHub **Actions → NuGet → Run workflow** 中选择 `main`，勾选 **Publish to NuGet.org** 并运行。构建通过后，发布任务会获取短期凭据并上传同一次构建验证过的包。
+
+发布新版本前，同时更新 `src/Weixin.Channel/Weixin.Channel.csproj` 的版本号和 `scripts/consumer.csproj.template` 的包版本。NuGet.org 每个版本号只接受一次上传。
+
 ## 运行自包含发布包
 
 解压对应平台的归档。Windows 运行 `.\Weixin.Cli\Weixin.Cli.exe status --state .state` 或 `.\Weixin.Web\Weixin.Web.exe --state .state`。Linux 使用 `./Weixin.Cli/Weixin.Cli` 和 `./Weixin.Web/Weixin.Web`。需保留应用目录内的运行时和本机库文件。Web 默认监听 `127.0.0.1:3083`。同一状态目录同一时间只供一个进程使用。

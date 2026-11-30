@@ -46,6 +46,10 @@ try {
     <add key="local-weixin" value="$packageSource" />
     <add key="nuget.org" value="https://api.nuget.org/v3/index.json" />
   </packageSources>
+  <packageSourceMapping>
+    <packageSource key="local-weixin"><package pattern="Weixin.Channel" /></packageSource>
+    <packageSource key="nuget.org"><package pattern="*" /></packageSource>
+  </packageSourceMapping>
 </configuration>
 "@ | Set-Content -LiteralPath (Join-Path $consumer 'NuGet.Config') -Encoding utf8
     Push-Location $consumer
